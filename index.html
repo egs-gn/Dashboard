@@ -119,7 +119,6 @@ body {
 .rank-val b { color: var(--ink); font-weight: 600; }
 
 .status { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.status.ko { justify-content: flex-start; height: 0; min-height: 100%; overflow: hidden; }
 .status.ok { background: var(--good-bg); border-color: #CDEBD7; }
 .status.ko { background: var(--bad-bg); border-color: #F5CACA; }
 .status-line { display: flex; align-items: center; gap: 10px; }
@@ -128,23 +127,39 @@ body {
 .status-title { font-size: 15px; font-weight: 700; }
 .status.ok .status-title { color: var(--good); } .status.ko .status-title { color: var(--bad); }
 .status-sub { font-size: 12px; color: var(--ink-2); }
-.inc-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-right: -6px; padding-right: 6px; }
-.inc-box { background: #fff; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--ink-2); flex: 0 0 auto; }
-.inc-box .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; color: var(--bad); margin-bottom: 4px; }
-.inc-box .meta .plate { color: var(--bad); background: var(--bad-bg); }
-.inc-box .meta .who { font-weight: 600; color: var(--ink-2); }
-.inc-desc { line-height: 1.45; }
-.inc-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.inc-tag { font-size: 11px; font-weight: 600; color: var(--bad); background: var(--bad-bg); padding: 2px 7px; border-radius: 5px; }
-.inc-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.inc-thumb { position: relative; width: 92px; height: 92px; border-radius: 8px; overflow: hidden; background: var(--track); border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 600; }
-.inc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
-.inc-thumb:hover img { transform: scale(1.05); }
-.inc-thumb:hover { border-color: var(--ref); }
-.inc-thumb .fb { display: none; flex-direction: column; align-items: center; gap: 2px; }
-.inc-thumb .fb i { font-size: 22px; }
-.inc-thumb.broken .fb { display: flex; }
-.inc-box.small .inc-thumb { width: 64px; height: 64px; }
+.inc-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; height: 0; min-height: 100%; border-color: #F2C9C9; }
+.inc-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px 16px; }
+.inc-head .eyebrow { margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+.inc-head .eyebrow i { color: var(--bad); font-size: 15px; }
+.inc-count { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--bad); background: var(--bad-bg); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.inc-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+.inc-media { position: relative; background: #1B2333; min-height: 0; overflow: hidden; }
+.inc-main { position: absolute; inset: 0; display: block; }
+.inc-main img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.inc-main:hover img { transform: scale(1.03); }
+.inc-main::after { content: ''; position: absolute; inset: auto 0 0 0; height: 70px; background: linear-gradient(to top, rgba(10,16,30,.55), rgba(10,16,30,0)); pointer-events: none; }
+.inc-main .fb { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #C9D2E3; font-size: 12px; font-weight: 600; text-align: center; padding: 16px; }
+.inc-main .fb i { font-size: 30px; }
+.inc-main.broken .fb { display: flex; }
+.inc-main.broken img, .inc-mini.broken img { display: none; }
+.inc-media.empty { background: var(--track); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.inc-media.empty i { font-size: 30px; color: var(--faint); }
+.inc-main.broken::after { display: none; }
+.inc-zoom { position: absolute; right: 10px; top: 10px; z-index: 2; width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,.92); color: var(--navy); display: grid; place-items: center; font-size: 16px; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+.inc-strip { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: flex; gap: 6px; }
+.inc-mini { width: 42px; height: 42px; border-radius: 7px; overflow: hidden; border: 2px solid rgba(255,255,255,.55); padding: 0; background: #2A3447; cursor: pointer; opacity: .8; transition: opacity .15s, border-color .15s; }
+.inc-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.inc-mini:hover { opacity: 1; }
+.inc-mini.on { border-color: #fff; opacity: 1; }
+.inc-info { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; min-width: 0; overflow-y: auto; }
+.inc-when { font-size: 12px; font-weight: 600; color: var(--bad); display: flex; align-items: center; gap: 5px; }
+.inc-veh { font-size: 19px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+.inc-veh .plate { margin-top: 6px; display: table; }
+.inc-who { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.inc-avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--blue-soft); color: var(--navy); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: 0 0 26px; }
+.inc-desc { font-size: 13px; line-height: 1.5; color: var(--ink); background: var(--bg, #F5F7FB); border-left: 3px solid var(--bad); border-radius: 0 8px 8px 0; padding: 9px 11px; }
+.inc-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+.inc-tag { font-size: 11px; font-weight: 600; color: var(--bad); background: var(--bad-bg); padding: 3px 8px; border-radius: 5px; }
 
 .km-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .km-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 0 10px 8px; border-bottom: 1px solid var(--line); }
@@ -283,7 +298,9 @@ body.live-full-open { overflow: hidden; }
 }
 @media (max-width: 860px) {
   .fleet-top { grid-template-columns: 1fr; }
-  .status.ko { height: auto; min-height: 0; max-height: 520px; }
+  .inc-card { height: auto; min-height: 0; }
+  .inc-body { grid-template-columns: 1fr; }
+  .inc-media { height: 240px; }
   .span-6 { grid-column: span 12; }
   .km-table .hide-sm { display: none; }
 }
@@ -730,38 +747,50 @@ async function loadFlotte() {
     });
 
     /* -- Rendu -- */
-    // Photos du formulaire = liens Google Drive (…open?id=XXX). On affiche la miniature Drive ;
-    // si elle ne se charge pas (photo non partagée), on garde une vignette « Photo » cliquable.
+    // Photos du formulaire = liens Google Drive (…open?id=XXX), affichées via la miniature Drive
+    // (photos partagées « Tous les utilisateurs disposant du lien »). Sinon : vignette de repli cliquable.
     const driveId = url => { const m = String(url).match(/[?&]id=([\w-]+)/) || String(url).match(/\/d\/([\w-]+)/); return m ? m[1] : null; };
-    const buildPhotos = photoStr => {
-      if (!photoStr) return '';
-      const list = String(photoStr).split(',').map(s => s.trim()).filter(Boolean);
-      if (!list.length) return '';
-      return '<div class="inc-photos">' + list.map((url, i) => {
-        const id = driveId(url);
-        const label = 'Photo' + (list.length > 1 ? ' ' + (i + 1) : '');
-        const img = id ? '<img src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w400" alt="' + label + ' du dommage" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' : '';
-        return '<a class="inc-thumb' + (id ? '' : ' broken') + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="Ouvrir ' + label.toLowerCase() + '">' + img +
-          '<span class="fb"><i class="ti ti-photo"></i>' + label + '</span></a>';
-      }).join('') + '</div>';
-    };
-    const buildIncident = (inc, small) => {
-      const v = splitVeh(inc.vehicule);
-      return '<div class="inc-box' + (small ? ' small' : '') + '">' +
-        '<div class="meta"><span>' + esc(inc.date) + '</span><span>' + esc(v.name) + '</span>' + (v.plate ? '<span class="plate">' + esc(v.plate) + '</span>' : '') + '<span class="who">· ' + esc(inc.chauffeur) + '</span></div>' +
-        '<div class="inc-desc">' + esc(inc.desc) + '</div>' +
-        '<div class="inc-tags">' + inc.types.map(t => '<span class="inc-tag">' + esc(t) + '</span>').join('') + '</div>' +
-        buildPhotos(inc.photo) +
-      '</div>';
+    const thumbUrl = (id, w) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w;
+    const relDay = d => {
+      const t = new Date(); t.setHours(0,0,0,0);
+      const diff = Math.round((t - d) / 86400000);
+      const full = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+      return diff === 0 ? "Aujourd'hui · " + full : diff === 1 ? 'Hier · ' + full : full.charAt(0).toUpperCase() + full.slice(1);
     };
 
     let statusHTML;
     if (dernierIncidentSemaine) {
+      const inc = dernierIncidentSemaine;
       const n = incidentsSemaine.length;
-      statusHTML = '<div class="tile status ko">' +
-        '<div class="status-line"><span class="status-ic"><i class="ti ti-alert-triangle"></i></span>' +
-        '<div><div class="status-title num">' + n + ' incident' + (n > 1 ? 's' : '') + '</div><div class="status-sub">signalé' + (n > 1 ? 's' : '') + ' cette semaine</div></div></div>' +
-        '<div class="inc-list">' + incidentsSemaine.map((inc, i) => buildIncident(inc, i > 0)).join('') + '</div>' +
+      const v = splitVeh(inc.vehicule);
+      const photos = String(inc.photo || '').split(',').map(s => s.trim()).filter(Boolean)
+        .map(url => ({ url, id: driveId(url) }));
+      window.incPhotos = photos;
+      const first = photos[0];
+      const mediaHTML = !first ? '<div class="inc-media empty"><i class="ti ti-camera-off"></i>Pas de photo jointe</div>' :
+        '<div class="inc-media">' +
+          '<a class="inc-main' + (first.id ? '' : ' broken') + '" id="inc-main" href="' + esc(first.url) + '" target="_blank" rel="noopener" title="Ouvrir la photo en grand">' +
+            (first.id ? '<img src="' + thumbUrl(first.id, 1000) + '" alt="Photo du dommage" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'broken\')">' : '') +
+            '<span class="fb"><i class="ti ti-photo-off"></i>Aperçu indisponible<br>Cliquer pour ouvrir la photo</span>' +
+          '</a>' +
+          '<span class="inc-zoom"><i class="ti ti-arrows-maximize"></i></span>' +
+          (photos.length > 1 ? '<div class="inc-strip">' + photos.map((p, i) =>
+            '<button type="button" class="inc-mini' + (i === 0 ? ' on' : '') + '" onclick="incShow(' + i + ')" title="Photo ' + (i + 1) + '" aria-label="Photo ' + (i + 1) + '">' +
+              (p.id ? '<img src="' + thumbUrl(p.id, 120) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'broken\')">' : '') + '</button>').join('') + '</div>' : '') +
+        '</div>';
+      statusHTML = '<div class="tile inc-card">' +
+        '<div class="inc-head"><div class="eyebrow"><i class="ti ti-alert-triangle"></i>Dernier incident</div>' +
+          '<span class="inc-count">' + n + ' cette semaine</span></div>' +
+        '<div class="inc-body">' + mediaHTML +
+          '<div class="inc-info">' +
+            '<div class="inc-when"><i class="ti ti-calendar-event"></i>' + esc(inc.parsedDate ? relDay(inc.parsedDate) : inc.date) + '</div>' +
+            '<div class="inc-veh">' + esc(v.name) + (v.plate ? '<span class="plate">' + esc(v.plate) + '</span>' : '') + '</div>' +
+            '<div class="inc-who"><span class="inc-avatar">' + esc(String(inc.chauffeur).trim().charAt(0).toUpperCase()) + '</span>Signalé par <b>' + esc(inc.chauffeur) + '</b></div>' +
+            '<div class="inc-desc">' + esc(inc.desc) + '</div>' +
+            '<div class="inc-tags">' + inc.types.map(t => '<span class="inc-tag">' + esc(t) + '</span>').join('') +
+              (photos.length > 1 ? '<span class="inc-tag" style="color:var(--muted);background:var(--track)">' + photos.length + ' photos</span>' : '') + '</div>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     } else {
       statusHTML = '<div class="tile status ok"><div class="status-line"><span class="status-ic"><i class="ti ti-circle-check"></i></span>' +
@@ -807,6 +836,23 @@ async function loadFlotte() {
     document.getElementById('flotte-error').textContent = 'Erreur : ' + e.message;
     document.getElementById('flotte-error').style.display = 'block';
   }
+}
+
+/* ---------- Bloc incident : changer de photo ---------- */
+function incShow(i) {
+  const p = (window.incPhotos || [])[i];
+  const a = document.getElementById('inc-main');
+  if (!p || !a) return;
+  a.href = p.url;
+  const img = a.querySelector('img');
+  let broken = !p.id || !img;
+  if (!broken) {
+    const src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.id) + '&sz=w1000';
+    if (img.src !== src) img.src = src;            // une erreur de chargement remettra « broken »
+    else broken = img.complete && img.naturalWidth === 0;
+  }
+  a.classList.toggle('broken', broken);
+  document.querySelectorAll('.inc-mini').forEach((b, k) => b.classList.toggle('on', k === i));
 }
 
 /* ---------- Carte Traccar temps réel ---------- */
