@@ -119,6 +119,7 @@ body {
 .rank-val b { color: var(--ink); font-weight: 600; }
 
 .status { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.status.ko { justify-content: flex-start; height: 0; min-height: 100%; overflow: hidden; }
 .status.ok { background: var(--good-bg); border-color: #CDEBD7; }
 .status.ko { background: var(--bad-bg); border-color: #F5CACA; }
 .status-line { display: flex; align-items: center; gap: 10px; }
@@ -127,11 +128,23 @@ body {
 .status-title { font-size: 15px; font-weight: 700; }
 .status.ok .status-title { color: var(--good); } .status.ko .status-title { color: var(--bad); }
 .status-sub { font-size: 12px; color: var(--ink-2); }
-.inc-box { background: #fff; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--ink-2); }
-.inc-box .meta { font-weight: 600; color: var(--bad); margin-bottom: 3px; }
-.inc-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.inc-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-right: -6px; padding-right: 6px; }
+.inc-box { background: #fff; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--ink-2); flex: 0 0 auto; }
+.inc-box .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 700; color: var(--bad); margin-bottom: 4px; }
+.inc-box .meta .plate { color: var(--bad); background: var(--bad-bg); }
+.inc-box .meta .who { font-weight: 600; color: var(--ink-2); }
+.inc-desc { line-height: 1.45; }
+.inc-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .inc-tag { font-size: 11px; font-weight: 600; color: var(--bad); background: var(--bad-bg); padding: 2px 7px; border-radius: 5px; }
-.inc-tag.link { color: var(--blue); background: var(--blue-soft); text-decoration: none; display: inline-flex; gap: 3px; align-items: center; }
+.inc-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.inc-thumb { position: relative; width: 92px; height: 92px; border-radius: 8px; overflow: hidden; background: var(--track); border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 600; }
+.inc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+.inc-thumb:hover img { transform: scale(1.05); }
+.inc-thumb:hover { border-color: var(--ref); }
+.inc-thumb .fb { display: none; flex-direction: column; align-items: center; gap: 2px; }
+.inc-thumb .fb i { font-size: 22px; }
+.inc-thumb.broken .fb { display: flex; }
+.inc-box.small .inc-thumb { width: 64px; height: 64px; }
 
 .km-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .km-table th { text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; padding: 0 10px 8px; border-bottom: 1px solid var(--line); }
@@ -258,6 +271,11 @@ body {
 .live-pop .st.off { background: var(--track); color: var(--muted); }
 .maplibregl-popup-content { border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(19,40,95,.18); }
 @media (max-width: 640px) { .live-map { height: 280px; } }
+.live-expand { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 34px; height: 34px; border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 8px; display: grid; place-items: center; cursor: pointer; font-size: 18px; box-shadow: 0 2px 6px rgba(19,40,95,.18); }
+.live-expand:hover { background: var(--blue-soft); }
+.live-tile.is-full { position: fixed; inset: 0; z-index: 1000; border-radius: 0; border: none; background: var(--card); }
+.live-tile.is-full .live-map { flex: 1; height: auto; }
+body.live-full-open { overflow: hidden; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
@@ -265,6 +283,7 @@ body {
 }
 @media (max-width: 860px) {
   .fleet-top { grid-template-columns: 1fr; }
+  .status.ko { height: auto; min-height: 0; max-height: 520px; }
   .span-6 { grid-column: span 12; }
   .km-table .hide-sm { display: none; }
 }
@@ -711,23 +730,38 @@ async function loadFlotte() {
     });
 
     /* -- Rendu -- */
-    const buildPhotoLinks = photoStr => {
+    // Photos du formulaire = liens Google Drive (…open?id=XXX). On affiche la miniature Drive ;
+    // si elle ne se charge pas (photo non partagée), on garde une vignette « Photo » cliquable.
+    const driveId = url => { const m = String(url).match(/[?&]id=([\w-]+)/) || String(url).match(/\/d\/([\w-]+)/); return m ? m[1] : null; };
+    const buildPhotos = photoStr => {
       if (!photoStr) return '';
       const list = String(photoStr).split(',').map(s => s.trim()).filter(Boolean);
-      return list.map((url, i) => '<a class="inc-tag link" href="' + esc(url) + '" target="_blank" rel="noopener"><i class="ti ti-camera"></i> Photo' + (list.length > 1 ? ' ' + (i + 1) : '') + '</a>').join('');
+      if (!list.length) return '';
+      return '<div class="inc-photos">' + list.map((url, i) => {
+        const id = driveId(url);
+        const label = 'Photo' + (list.length > 1 ? ' ' + (i + 1) : '');
+        const img = id ? '<img src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w400" alt="' + label + ' du dommage" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'broken\');this.remove()">' : '';
+        return '<a class="inc-thumb' + (id ? '' : ' broken') + '" href="' + esc(url) + '" target="_blank" rel="noopener" title="Ouvrir ' + label.toLowerCase() + '">' + img +
+          '<span class="fb"><i class="ti ti-photo"></i>' + label + '</span></a>';
+      }).join('') + '</div>';
+    };
+    const buildIncident = (inc, small) => {
+      const v = splitVeh(inc.vehicule);
+      return '<div class="inc-box' + (small ? ' small' : '') + '">' +
+        '<div class="meta"><span>' + esc(inc.date) + '</span><span>' + esc(v.name) + '</span>' + (v.plate ? '<span class="plate">' + esc(v.plate) + '</span>' : '') + '<span class="who">· ' + esc(inc.chauffeur) + '</span></div>' +
+        '<div class="inc-desc">' + esc(inc.desc) + '</div>' +
+        '<div class="inc-tags">' + inc.types.map(t => '<span class="inc-tag">' + esc(t) + '</span>').join('') + '</div>' +
+        buildPhotos(inc.photo) +
+      '</div>';
     };
 
     let statusHTML;
     if (dernierIncidentSemaine) {
-      const inc = dernierIncidentSemaine;
-      const v = splitVeh(inc.vehicule);
       const n = incidentsSemaine.length;
       statusHTML = '<div class="tile status ko">' +
         '<div class="status-line"><span class="status-ic"><i class="ti ti-alert-triangle"></i></span>' +
         '<div><div class="status-title num">' + n + ' incident' + (n > 1 ? 's' : '') + '</div><div class="status-sub">signalé' + (n > 1 ? 's' : '') + ' cette semaine</div></div></div>' +
-        '<div class="inc-box"><div class="meta">' + esc(inc.date) + ' · ' + esc(inc.chauffeur) + ' · ' + esc(v.name) + (v.plate ? ' [' + esc(v.plate) + ']' : '') + '</div>' +
-        '<div>' + esc(inc.desc) + '</div>' +
-        '<div class="inc-tags">' + inc.types.map(t => '<span class="inc-tag">' + esc(t) + '</span>').join('') + buildPhotoLinks(inc.photo) + '</div></div>' +
+        '<div class="inc-list">' + incidentsSemaine.map((inc, i) => buildIncident(inc, i > 0)).join('') + '</div>' +
       '</div>';
     } else {
       statusHTML = '<div class="tile status ok"><div class="status-line"><span class="status-ic"><i class="ti ti-circle-check"></i></span>' +
@@ -782,6 +816,9 @@ const TRACCAR_DEFAULT_URL = 'https://server.traccar.org';
 // Relais facultatif (Google Apps Script, voir traccar-carte/relais-traccar.md). S'il est renseigné,
 // le dashboard passe par lui : plus de problème de CORS et le token Traccar ne quitte pas le relais.
 const TRACCAR_PROXY = '';
+// Relais Google de Greg, intégré au code : la carte se connecte seule au démarrage.
+// Une autre adresse saisie dans la roue dentée (gardée dans ce navigateur) reste prioritaire.
+const TRACCAR_RELAY_DEFAULT = 'https://script.google.com/macros/s/AKfycbxpmHsKrFujSSRl_l8InzH-xmbQ_V1hsTCd-EmUx1NfXstXONwrqUbTbjkjegDqY0gY5A/exec';
 const TRACCAR_POLL_MS = 15000;           // rafraîchissement sans WebSocket
 const TRACCAR_POLL_WS_MS = 60000;        // filet de sécurité quand le WebSocket est ouvert
 const TRACCAR_STALE_MIN = 10;            // position plus vieille = véhicule affiché « hors ligne »
@@ -801,6 +838,7 @@ function traccarConfig() {
     if (c && c.url && isRelayUrl(c.url)) return { proxy: c.url, url: TRACCAR_DEFAULT_URL, relay: true };
     if (c && c.url && c.token) return c;
   } catch (e) { /* stockage indisponible */ }
+  if (TRACCAR_RELAY_DEFAULT) return { proxy: TRACCAR_RELAY_DEFAULT, url: TRACCAR_DEFAULT_URL, relay: true, builtin: true };
   return null;
 }
 
@@ -814,10 +852,13 @@ function mountLiveTile(slot) {
         '<span class="live-badge" id="live-badge"><span class="live-dot"></span><span id="live-status">Connexion…</span></span>' +
         (TRACCAR_PROXY ? '' : '<button type="button" class="live-icon-btn" id="live-settings" title="Paramètres Traccar" aria-label="Paramètres Traccar"><i class="ti ti-settings"></i></button>') +
       '</div>' +
-      '<div class="live-map"><div class="live-map-canvas" id="live-map"></div><div class="live-overlay" id="live-overlay" hidden></div></div>' +
+      '<div class="live-map"><div class="live-map-canvas" id="live-map"></div>' +
+        '<button type="button" class="live-expand" id="live-expand" title="Agrandir la carte" aria-label="Agrandir la carte"><i class="ti ti-arrows-maximize"></i></button>' +
+        '<div class="live-overlay" id="live-overlay" hidden></div></div>' +
       '<div class="live-foot" id="live-foot"><span>En attente des positions…</span></div>';
     live.tile = el;
     if (!TRACCAR_PROXY) lq('#live-settings').addEventListener('click', () => showLiveSetup());
+    lq('#live-expand').addEventListener('click', () => toggleLiveFull());
   }
   slot.replaceWith(live.tile);
   if (!live.map) initLiveMap(); else live.map.resize();
@@ -835,7 +876,7 @@ function initLiveMap() {
     container: lq('#live-map'),
     style: MAP_STYLE,
     center: [2.4, 46.6], zoom: 4.6,
-    attributionControl: { compact: true },
+    attributionControl: false,
     cooperativeGestures: true,
     locale: {
       'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + molette pour zoomer sur la carte',
@@ -845,6 +886,7 @@ function initLiveMap() {
     }
   });
   live.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  live.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 }
 
 function startTraccar() {
@@ -1070,7 +1112,7 @@ function showLiveSetup() {
   if (TRACCAR_PROXY || !live.tile) return;
   const c = traccarConfig();
   showLiveOverlay('', '', 'Connecter Traccar',
-    'Collez l’adresse du relais Google (elle finit par /exec). Rien n’est écrit dans le fichier.' +
+    (TRACCAR_RELAY_DEFAULT ? 'Le relais Google est déjà intégré. Changez l’adresse seulement si vous voulez en utiliser un autre (gardée dans ce navigateur).' : 'Collez l’adresse du relais Google (elle finit par /exec). Rien n’est écrit dans le fichier.') +
     '<form class="live-form" id="live-form" autocomplete="off">' +
       '<label for="live-url">Adresse du relais</label>' +
       '<input id="live-url" type="url" required value="' + esc(c ? (c.relay ? c.proxy : c.url) : '') + '" placeholder="https://script.google.com/macros/s/…/exec">' +
@@ -1078,7 +1120,7 @@ function showLiveSetup() {
       '<input id="live-token" type="password" placeholder="' + (c && c.token ? 'Token enregistré, laisser vide pour le garder' : 'Inutile avec le relais') + '">' +
       '<div class="live-box-actions">' +
         '<button type="submit" class="live-btn primary"><i class="ti ti-plug-connected"></i> Connecter</button>' +
-        (c ? '<button type="button" class="live-btn" id="live-cancel">Annuler</button><button type="button" class="live-btn" id="live-forget">Effacer</button>' : '') +
+        (c ? '<button type="button" class="live-btn" id="live-cancel">Annuler</button><button type="button" class="live-btn" id="live-forget">' + (TRACCAR_RELAY_DEFAULT ? 'Relais intégré' : 'Effacer') + '</button>' : '') +
       '</div></form>', '', 'setup');
   const tokenInput = lq('#live-token');
   lq('#live-form').addEventListener('submit', ev => {
@@ -1107,10 +1149,27 @@ function showLiveSetup() {
       stopTraccarSocket(); clearTimeout(live.timer);
       Object.values(live.markers).forEach(m => m.remove());
       live.markers = {}; live.positions = {}; live.devices = {}; live.lastOk = null;
+      if (TRACCAR_RELAY_DEFAULT) { live.fitted = false; live.fails = 0; hideLiveOverlay(); setLiveBadge('', 'Connexion…'); updateLiveFoot(); refreshTraccar(); openTraccarSocket(); return; }
       setLiveBadge('', 'Non connecté'); updateLiveFoot(); showLiveSetup();
     });
   }
 }
+
+/* -- Agrandir la carte à la taille de la page (bouton en bas à droite, Échap pour sortir) -- */
+function toggleLiveFull(force) {
+  if (!live.tile) return;
+  const full = typeof force === 'boolean' ? force : !live.tile.classList.contains('is-full');
+  live.tile.classList.toggle('is-full', full);
+  document.body.classList.toggle('live-full-open', full);
+  const b = lq('#live-expand');
+  b.title = full ? 'Réduire la carte (Échap)' : 'Agrandir la carte';
+  b.setAttribute('aria-label', b.title);
+  b.innerHTML = '<i class="ti ' + (full ? 'ti-arrows-minimize' : 'ti-arrows-maximize') + '"></i>';
+  if (live.map) live.map.resize();
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && live.tile && live.tile.classList.contains('is-full')) toggleLiveFull(false);
+});
 
 /* ---------- Bloc de comparaison réutilisable ---------- */
 function compareBlock({ bigValue, bigUnit, bigCaption, delta, deltaDigits, deltaCaption, refLabel, refValue, curLabel, curValue, unit }) {
